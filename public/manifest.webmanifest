@@ -1,0 +1,12 @@
+{
+  "name": "روند | دستیار هوشمند کسب‌وکار",
+  "short_name": "روند",
+  "description": "مدیریت آفلاین‌محور کسب‌وکار",
+  "lang": "fa-IR",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F2F5F7",
+  "theme_color": "#202B38",
+  "icons": []
+}
