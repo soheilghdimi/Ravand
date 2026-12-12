@@ -5,19 +5,30 @@ import { Plus } from "lucide-react";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db/database";
-import type { ServiceAnnouncementItem, ServiceAnnouncementRecord } from "@/lib/db/schema";
+import type {
+  ServiceAnnouncementItem,
+  ServiceAnnouncementRecord,
+} from "@/lib/db/schema";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { AnnouncementForm } from "@/features/service-announcements/components/announcement-form";
 import { AnnouncementList } from "@/features/service-announcements/components/announcement-list";
-import { AnnouncementPrint, type AnnouncementPrintSize } from "@/features/service-announcements/components/announcement-print";
+import {
+  AnnouncementPrint,
+  type AnnouncementPrintSize,
+} from "@/features/service-announcements/components/announcement-print";
 import { VoiceInput } from "@/features/service-announcements/components/voice-input";
 import { parseSpokenServices } from "@/features/service-announcements/lib/voice-parser";
 
 const createItem = (): ServiceAnnouncementItem => ({
-  id: crypto.randomUUID(), serviceName: "", quantity: 1, unitPrice: 0, recipientName: "",
+  id: crypto.randomUUID(),
+  serviceName: "",
+  quantity: 1,
+  unitPrice: 0,
+  recipientName: "",
 });
 
-const defaultTitle = () => `اعلام خدمات ${new Intl.DateTimeFormat("fa-IR").format(new Date())}`;
+const defaultTitle = () =>
+  `اعلام خدمات ${new Intl.DateTimeFormat("fa-IR").format(new Date())}`;
 
 function buildAnnouncementText(record: ServiceAnnouncementRecord) {
   const lines = [
@@ -25,7 +36,9 @@ function buildAnnouncementText(record: ServiceAnnouncementRecord) {
     `تاریخ: ${new Intl.DateTimeFormat("fa-IR").format(new Date(record.createdAt))}`,
     "",
     ...record.items.map((item, index) => {
-      const recipient = item.recipientName ? ` | مشتری: ${item.recipientName}` : "";
+      const recipient = item.recipientName
+        ? ` | مشتری: ${item.recipientName}`
+        : "";
       return `${formatNumber(index + 1)}. ${item.serviceName}${recipient}\n   ${formatNumber(item.quantity)} × ${formatCurrency(item.unitPrice)} = ${formatCurrency(item.quantity * item.unitPrice)}`;
     }),
     "",
@@ -47,25 +60,35 @@ export function ServiceAnnouncementsPage() {
   const [message, setMessage] = useState("");
   const [loadError, setLoadError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [printRecord, setPrintRecord] = useState<ServiceAnnouncementRecord | null>(null);
+  const [printRecord, setPrintRecord] =
+    useState<ServiceAnnouncementRecord | null>(null);
   const [printSize, setPrintSize] = useState<AnnouncementPrintSize>("a4");
 
   const total = useMemo(
-    () => items.reduce((sum, item) => sum + Math.max(0, item.quantity) * Math.max(0, item.unitPrice), 0),
+    () =>
+      items.reduce(
+        (sum, item) =>
+          sum + Math.max(0, item.quantity) * Math.max(0, item.unitPrice),
+        0,
+      ),
     [items],
   );
   const filteredRecords = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("fa");
     return records.filter((record) =>
       `${record.title} ${record.items.map((item) => `${item.serviceName} ${item.recipientName}`).join(" ")}`
-        .toLocaleLowerCase("fa").includes(query),
+        .toLocaleLowerCase("fa")
+        .includes(query),
     );
   }, [records, search]);
 
   const refresh = useCallback(async () => {
     setLoadingRecords(true);
     try {
-      const result = await db.serviceAnnouncements.orderBy("createdAt").reverse().toArray();
+      const result = await db.serviceAnnouncements
+        .orderBy("createdAt")
+        .reverse()
+        .toArray();
       setRecords(result);
       setLoadError("");
     } catch {
@@ -75,7 +98,9 @@ export function ServiceAnnouncementsPage() {
     }
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
   function openCreate() {
     setEditingId(null);
@@ -96,7 +121,9 @@ export function ServiceAnnouncementsPage() {
   function applyVoice(transcript: string) {
     const parsed = parseSpokenServices(transcript);
     if (!parsed.length) {
-      setMessage("موردی تشخیص داده نشد. نام خدمت، تعداد و مبلغ را واضح بیان کنید.");
+      setMessage(
+        "موردی تشخیص داده نشد. نام خدمت، تعداد و مبلغ را واضح بیان کنید.",
+      );
       setEditingId(null);
       setTitle(defaultTitle());
       setItems([createItem()]);
@@ -104,49 +131,83 @@ export function ServiceAnnouncementsPage() {
       setEditingId(null);
       setTitle(defaultTitle());
       setItems(parsed);
-      setMessage(`${formatNumber(parsed.length)} ردیف استخراج شد؛ پیش از ثبت آن‌ها را بررسی کنید.`);
+      setMessage(
+        `${formatNumber(parsed.length)} ردیف استخراج شد؛ پیش از ثبت آن‌ها را بررسی کنید.`,
+      );
     }
     setModalOpen(true);
   }
 
-  function closeModal() { if (!busy) setModalOpen(false); }
+  function closeModal() {
+    if (!busy) setModalOpen(false);
+  }
   function updateItem(id: string, patch: Partial<ServiceAnnouncementItem>) {
-    setItems((current) => current.map((item) => item.id === id ? { ...item, ...patch } : item));
+    setItems((current) =>
+      current.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+    );
   }
 
   async function save() {
-    const validItems = items.filter((item) =>
-      item.serviceName.trim() && Number.isFinite(item.quantity) && item.quantity > 0 &&
-      Number.isFinite(item.unitPrice) && item.unitPrice >= 0,
+    const validItems = items.filter(
+      (item) =>
+        item.serviceName.trim() &&
+        Number.isFinite(item.quantity) &&
+        item.quantity > 0 &&
+        Number.isFinite(item.unitPrice) &&
+        item.unitPrice >= 0,
     );
-    if (!title.trim()) { setMessage("عنوان اعلام خدمات را وارد کنید."); return; }
-    if (!validItems.length) { setMessage("حداقل یک ردیف خدمت معتبر وارد کنید."); return; }
+    if (!title.trim()) {
+      setMessage("عنوان اعلام خدمات را وارد کنید.");
+      return;
+    }
+    if (!validItems.length) {
+      setMessage("حداقل یک ردیف خدمت معتبر وارد کنید.");
+      return;
+    }
 
     setBusy(true);
     try {
       const now = new Date().toISOString();
       const previous = records.find((record) => record.id === editingId);
       const record: ServiceAnnouncementRecord = {
+        ...(editingId !== null ? { id: editingId } : {}),
         title: title.trim(),
-        items: validItems.map((item) => ({ ...item, serviceName: item.serviceName.trim(), recipientName: item.recipientName.trim() })),
-        total: validItems.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
+        items: validItems.map((item) => ({
+          ...item,
+          serviceName: item.serviceName.trim(),
+          recipientName: item.recipientName.trim(),
+        })),
+        total: validItems.reduce(
+          (sum, item) => sum + item.quantity * item.unitPrice,
+          0,
+        ),
         createdAt: previous?.createdAt ?? now,
         updatedAt: now,
       };
-      if (editingId) await db.serviceAnnouncements.update(editingId, record);
-      else await db.serviceAnnouncements.add(record);
+
+      if (editingId !== null) {
+        await db.serviceAnnouncements.put(record);
+      } else {
+        await db.serviceAnnouncements.add(record);
+      }
       await refresh();
       setMessage("");
       setModalOpen(false);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "ذخیره اطلاعات انجام نشد.");
+      setMessage(
+        error instanceof Error ? error.message : "ذخیره اطلاعات انجام نشد.",
+      );
     } finally {
       setBusy(false);
     }
   }
 
   async function remove(record: ServiceAnnouncementRecord) {
-    if (record.id === undefined || !window.confirm(`«${record.title}» حذف شود؟`)) return;
+    if (
+      record.id === undefined ||
+      !window.confirm(`«${record.title}» حذف شود؟`)
+    )
+      return;
     try {
       await db.serviceAnnouncements.delete(record.id);
       await refresh();
@@ -171,7 +232,9 @@ export function ServiceAnnouncementsPage() {
         textarea.remove();
         if (!copied) throw new Error("copy-failed");
       }
-      setMessage("متن اعلام خدمات کپی شد و آماده ارسال در واتساپ یا پیامک است.");
+      setMessage(
+        "متن اعلام خدمات کپی شد و آماده ارسال در واتساپ یا پیامک است.",
+      );
     } catch {
       setMessage("کپی متن انجام نشد. مجوز Clipboard مرورگر را بررسی کنید.");
     }
@@ -182,19 +245,42 @@ export function ServiceAnnouncementsPage() {
       <PageHeading
         title="اعلام خدمات"
         description="ثبت چند خدمت در یک اعلام، با ورود دستی یا ویس"
-        action={<Button onClick={openCreate}><Plus size={16} /> ثبت دستی</Button>}
+        action={
+          <Button onClick={openCreate}>
+            <Plus size={16} /> ثبت دستی
+          </Button>
+        }
       />
 
-      <div className="mb-5"><VoiceInput onApply={applyVoice} /></div>
-      {message && !modalOpen ? <p role="status" className="mb-4 rounded-xl border border-primary/20 bg-[var(--primary-soft)] p-3 text-xs text-[var(--primary-strong)]">{message}</p> : null}
-      {loadError ? <p role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{loadError}</p> : null}
+      <div className="mb-5">
+        <VoiceInput onApply={applyVoice} />
+      </div>
+      {message && !modalOpen ? (
+        <p
+          role="status"
+          className="mb-4 rounded-xl border border-primary/20 bg-[var(--primary-soft)] p-3 text-xs text-[var(--primary-strong)]"
+        >
+          {message}
+        </p>
+      ) : null}
+      {loadError ? (
+        <p
+          role="alert"
+          className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
+        >
+          {loadError}
+        </p>
+      ) : null}
       <AnnouncementList
         records={filteredRecords}
         loading={loadingRecords}
         search={search}
         onSearch={setSearch}
         onEdit={openEdit}
-        onPrint={(record) => { setPrintSize("a4"); setPrintRecord(record); }}
+        onPrint={(record) => {
+          setPrintSize("a4");
+          setPrintRecord(record);
+        }}
         onCopy={(record) => void copyAnnouncement(record)}
         onDelete={(record) => void remove(record)}
       />
@@ -210,7 +296,9 @@ export function ServiceAnnouncementsPage() {
         onTitleChange={setTitle}
         onItemChange={updateItem}
         onAddItem={() => setItems((current) => [...current, createItem()])}
-        onRemoveItem={(id) => setItems((current) => current.filter((item) => item.id !== id))}
+        onRemoveItem={(id) =>
+          setItems((current) => current.filter((item) => item.id !== id))
+        }
         onSave={() => void save()}
       />
       {printRecord ? (

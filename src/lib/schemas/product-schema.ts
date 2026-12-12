@@ -8,3 +8,4 @@ export const productSchema = z.object({
   active: z.boolean().default(true),
 });
 export type ProductFormValues = z.infer<typeof productSchema>;
+export type ProductFormInput = z.input<typeof productSchema>;

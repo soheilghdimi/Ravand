@@ -13,7 +13,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { QueryError } from "@/components/ui/query-error";
 import { useCreateProductMutation, useDeleteProductMutation, useProductsQuery, useUpdateProductMutation } from "@/lib/queries/products";
-import { productSchema, type ProductFormValues } from "@/lib/schemas/product-schema";
+import { productSchema, type ProductFormInput, type ProductFormValues } from "@/lib/schemas/product-schema";
 import type { ProductRecord } from "@/lib/db/schema";
 import { formatCurrency, formatNumber } from "@/lib/format";
 
@@ -29,7 +29,7 @@ export function ProductsPage() {
   const create = useCreateProductMutation();
   const update = useUpdateProductMutation();
   const remove = useDeleteProductMutation();
-  const form = useForm<ProductFormValues>({ resolver: zodResolver(productSchema), defaultValues: emptyValues });
+  const form = useForm<ProductFormInput, unknown, ProductFormValues>({ resolver: zodResolver(productSchema), defaultValues: emptyValues });
   const products = useMemo(() => (query.data ?? []).filter((p) => `${p.name} ${p.sku} ${p.category}`.toLocaleLowerCase("fa").includes(search.toLocaleLowerCase("fa"))), [query.data, search]);
   useEffect(() => setPage(1), [search]);
   const pageItems = products.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
