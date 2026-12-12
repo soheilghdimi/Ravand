@@ -1,8 +1,16 @@
 import type { NextConfig } from "next";
 
+const isGithubPages = process.env.GITHUB_ACTIONS === "true";
+
 const nextConfig: NextConfig = {
-  // Keep the first release simple. PWA/service-worker setup comes after
-  // verifying the target devices and offline AI runtime.
+  output: "export",
+  trailingSlash: true,
+  images: {
+    unoptimized: true,
+  },
+  ...(isGithubPages && {
+    basePath: "/Ravand",
+  }),
 };
 
 export default nextConfig;
