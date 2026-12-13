@@ -15,6 +15,7 @@ const suggestions = [
   "مجموع فاکتورهای پرداخت‌شده چقدر است؟",
   "برای بررسی فروش از کجا شروع کنم؟",
 ];
+
 export function AssistantPage() {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([
@@ -45,8 +46,8 @@ export function AssistantPage() {
         title="دستیار هوشمند"
         description="گفت‌وگو درباره موجودی، فاکتورها و گزارش‌های کسب‌وکار"
       />
-      <Card className="mx-auto max-w-4xl overflow-hidden">
-        <div className="flex items-center gap-3 border-b border-[var(--border)] p-5">
+      <Card className="mx-auto max-w-6xl overflow-hidden">
+        <div className="flex items-center gap-3 border-b border-border p-5">
           <span className="flex size-11 items-center justify-center rounded-2xl bg-[#e4f7f6] text-[#007f80]">
             <Bot size={22} />
           </span>
@@ -74,7 +75,7 @@ export function AssistantPage() {
           </div>
           <div
             aria-live="polite"
-            className="mb-4 max-h-[460px] min-h-64 space-y-4 overflow-y-auto rounded-2xl bg-[var(--surface-soft)] p-4"
+            className="mb-4 max-h-115 min-h-64 space-y-4 overflow-y-auto rounded-2xl bg-muted p-4"
           >
             {messages.map((m) => (
               <div
@@ -91,7 +92,7 @@ export function AssistantPage() {
                   )}
                 </span>
                 <p
-                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-7 ${m.role === "user" ? "bg-[var(--primary)] text-white" : "border border-[var(--border)] bg-white text-[#526575]"}`}
+                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-7 ${m.role === "user" ? "bg-primary text-white" : "border border-border bg-white text-[#526575]"}`}
                 >
                   {m.text}
                 </p>

@@ -258,7 +258,7 @@ export function ServiceAnnouncementsPage() {
       {message && !modalOpen ? (
         <p
           role="status"
-          className="mb-4 rounded-xl border border-primary/20 bg-[var(--primary-soft)] p-3 text-xs text-[var(--primary-strong)]"
+          className="mb-4 rounded-xl border border-primary/20 bg-primary-soft p-3 text-xs text-primary-strong"
         >
           {message}
         </p>

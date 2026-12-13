@@ -14,57 +14,35 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import Header from "./header";
 import Image from "next/image";
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH;
+
 const items = [
   { href: "/", label: "داشبورد", icon: LayoutDashboard },
-  { href: "/products", label: "محصولات", icon: Package },
-  { href: "/invoices", label: "فاکتورها", icon: ClipboardList },
-  { href: "/service-announcements", label: "اعلام خدمات", icon: Mic },
-  { href: "/customers", label: "مشتریان", icon: Users },
-  { href: "/inventory", label: "موجودی انبار", icon: Boxes },
-  { href: "/reports", label: "گزارش‌ها", icon: ChartNoAxesCombined },
-  { href: "/assistant", label: "دستیار هوشمند", icon: Bot },
+  { href: "/products/", label: "محصولات", icon: Package },
+  { href: "/invoices/", label: "فاکتورها", icon: ClipboardList },
+  { href: "/service-announcements/", label: "اعلام خدمات", icon: Mic },
+  { href: "/customers/", label: "مشتریان", icon: Users },
+  { href: "/inventory/", label: "موجودی انبار", icon: Boxes },
+  { href: "/reports/", label: "گزارش‌ها", icon: ChartNoAxesCombined },
+  { href: "/assistant/", label: "دستیار هوشمند", icon: Bot },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [online, setOnline] = useState(true);
   const [open, setOpen] = useState(false);
-  const [navigating, setNavigating] = useState(false);
-  const navigationDelayRef = useRef<number | null>(null);
-  const navigationFallbackRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (navigationDelayRef.current !== null)
-      window.clearTimeout(navigationDelayRef.current);
-    if (navigationFallbackRef.current !== null)
-      window.clearTimeout(navigationFallbackRef.current);
-    setNavigating(false);
     setOpen(false);
-    return () => {
-      if (navigationDelayRef.current !== null)
-        window.clearTimeout(navigationDelayRef.current);
-      if (navigationFallbackRef.current !== null)
-        window.clearTimeout(navigationFallbackRef.current);
-    };
   }, [path]);
 
   const handleNavigation = (href: string) => {
     setOpen(false);
-    if (href === path) return;
-    if (navigationDelayRef.current !== null)
-      window.clearTimeout(navigationDelayRef.current);
-    navigationDelayRef.current = window.setTimeout(() => {
-      setNavigating(true);
-      navigationFallbackRef.current = window.setTimeout(
-        () => setNavigating(false),
-        8_000,
-      );
-    }, 220);
   };
 
   useEffect(() => {
@@ -112,19 +90,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
   return (
     <div className="min-h-screen">
-      {navigating ? (
-        <div
-          role="status"
-          aria-label="در حال باز کردن صفحه"
-          className="fixed inset-x-0 top-0 z-[100] h-0.5 overflow-hidden bg-primary/15"
-        >
-          <span className="block h-full w-1/3 animate-pulse rounded-full bg-primary" />
-        </div>
-      ) : null}
       <aside className="fixed inset-y-0 right-0 z-30 hidden w-64 flex-col border-l border-white/10 bg-sidebar p-4 text-white lg:flex">
         <Link href="/" className="mb-6 flex items-center gap-3 px-2">
           <Image
-            src={"/images/singleLogo.png"}
+            src={`${basePath}/images/singleLogo.png`}
             alt="logo"
             width={50}
             height={20}
@@ -177,7 +146,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="mb-6 flex justify-between">
           <div className="flex items-center">
             <Image
-              src={"/images/singleLogo.png"}
+              src={`${basePath}/images/singleLogo.png`}
               alt="logo"
               width={50}
               height={20}

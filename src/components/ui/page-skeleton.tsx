@@ -3,13 +3,13 @@ type Props = {
   rows?: number;
 };
 
-export function PageSkeleton({ cards = 3, rows = 5 }: Props) {
+export function PageSkeleton({ cards = 2, rows = 3 }: Props) {
   return (
     <div
       role="status"
       aria-busy="true"
       aria-label="در حال بارگذاری اطلاعات"
-      className="animate-pulse space-y-6"
+      className="animate-pulse space-y-6 o"
     >
       <div className="space-y-2">
         <div className="h-7 w-36 rounded-lg bg-slate-200" />

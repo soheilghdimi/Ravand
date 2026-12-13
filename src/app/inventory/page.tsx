@@ -16,8 +16,15 @@ function InventoryContent() {
   const [page, setPage] = useState(1);
   useEffect(() => setPage(1), [products.length]);
   const pageItems = products.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  if (query.isPending) return <PageSkeleton cards={2} />;
-  if (query.isError) return <QueryError onRetry={() => { void query.refetch(); }} />;
+  if (query.isPending) return <PageSkeleton />;
+  if (query.isError)
+    return (
+      <QueryError
+        onRetry={() => {
+          void query.refetch();
+        }}
+      />
+    );
   return (
     <>
       <PageHeading
@@ -34,7 +41,7 @@ function InventoryContent() {
             {pageItems.map((p) => (
               <div
                 key={p.id ?? p.sku}
-                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] p-4 transition-colors duration-200 hover:border-[#b8e6e3] hover:bg-[#f1f8f8]"
+                className="flex items-center justify-between gap-3 rounded-xl border border-border p-4 transition-colors duration-200 hover:border-[#b8e6e3] hover:bg-[#f1f8f8]"
               >
                 <div>
                   <p className="font-semibold">{p.name}</p>

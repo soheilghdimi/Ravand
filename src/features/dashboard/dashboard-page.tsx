@@ -22,8 +22,15 @@ import { formatCurrency, formatDate, formatNumber } from "@/lib/format";
 export function DashboardPage() {
   const pq = useProductsQuery();
   const iq = useInvoicesQuery();
-  if (pq.isPending || iq.isPending) return <PageSkeleton cards={4} />;
-  if (pq.isError || iq.isError) return <QueryError onRetry={() => { void Promise.all([pq.refetch(), iq.refetch()]); }} />;
+  if (pq.isPending || iq.isPending) return <PageSkeleton />;
+  if (pq.isError || iq.isError)
+    return (
+      <QueryError
+        onRetry={() => {
+          void Promise.all([pq.refetch(), iq.refetch()]);
+        }}
+      />
+    );
   const products = pq.data ?? [];
   const invoices = iq.data ?? [];
   const revenue = invoices

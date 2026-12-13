@@ -9,8 +9,15 @@ import { formatCurrency, formatNumber } from "@/lib/format";
 function ReportsContent() {
   const iq = useInvoicesQuery();
   const pq = useProductsQuery();
-  if (iq.isPending || pq.isPending) return <PageSkeleton cards={3} rows={2} />;
-  if (iq.isError || pq.isError) return <QueryError onRetry={() => { void Promise.all([iq.refetch(), pq.refetch()]); }} />;
+  if (iq.isPending || pq.isPending) return <PageSkeleton />;
+  if (iq.isError || pq.isError)
+    return (
+      <QueryError
+        onRetry={() => {
+          void Promise.all([iq.refetch(), pq.refetch()]);
+        }}
+      />
+    );
   const invoices = iq.data ?? [];
   const products = pq.data ?? [];
   const paid = invoices.filter((x) => x.status === "paid");
